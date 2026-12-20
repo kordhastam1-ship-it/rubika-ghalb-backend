@@ -1,5 +1,5 @@
-import os
 import logging
+import re
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,7 +39,8 @@ async def home():
 @app.get("/health")
 async def health():
     return {
-        "status": "healthy"
+        "status": "healthy",
+        "message": "اتصال برقرار است."
     }
 
 
@@ -47,13 +48,16 @@ async def health():
 async def send_code(data: PhoneRequest):
     phone = data.phone.strip()
 
-    if not phone.startswith("09") or len(phone) != 11:
+    if not re.fullmatch(r"09\d{9}", phone):
         return {
             "status": "error",
             "message": "شماره موبایل معتبر نیست."
         }
 
     return {
-        "status": "not_configured",
-        "message": "سرور فعال است؛ اتصال سرویس احراز هویت هنوز پیکربندی نشده است."
+        "status": "validated",
+        "message": (
+            "شماره موبایل معتبر است. "
+            "دریافت کد ورود باید فقط از مسیر رسمی روبیکا انجام شود."
+        )
     }
