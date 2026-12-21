@@ -1,7 +1,7 @@
-import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from importlib.metadata import version, PackageNotFoundError
 
 app = FastAPI(title="Rubika Ghalb API")
 
@@ -20,12 +20,27 @@ async def home():
     return {
         "status": "ok",
         "message": "Rubika Ghalb Backend Active",
-        "version": "1.0.0"
+        "version": "2.0.0"
     }
 
 @app.get("/health")
 async def health():
     return {"status": "healthy"}
+
+@app.get("/rubpy-check")
+async def rubpy_check():
+    try:
+        rubpy_version = version("rubpy")
+        return {
+            "status": "ok",
+            "rubpy": "installed",
+            "version": rubpy_version
+        }
+    except PackageNotFoundError:
+        return {
+            "status": "error",
+            "rubpy": "not installed"
+        }
 
 @app.post("/send-code")
 async def send_code(data: PhoneRequest):
