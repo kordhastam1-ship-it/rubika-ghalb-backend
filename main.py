@@ -7,7 +7,7 @@ import rubpy
 
 app = FastAPI(
     title="روبیکا قلب",
-    version="3.1.0"
+    version="3.2.0"
 )
 
 app.add_middleware(
@@ -48,11 +48,7 @@ async def rubpy_test():
     return {
         "status": "OK",
         "message": "کتابخانه Rubpy بارگذاری شد",
-        "version": getattr(
-            rubpy,
-            "__version__",
-            "7.3.5"
-        )
+        "version": getattr(rubpy, "__version__", "7.3.5")
     }
 
 
@@ -68,5 +64,6 @@ async def send_code(request: PhoneRequest):
 
     return {
         "status": "validated",
-        "message": "شماره معتبر است و ارتباط سایت با سرور برقرار شد."
+        "message": "شماره معتبر است. سرور آماده بررسی مرحله ورود است.",
+        "phone": phone
     }
