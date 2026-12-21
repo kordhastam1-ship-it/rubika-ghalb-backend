@@ -1,14 +1,29 @@
-import os
-import asyncio
 from datetime import datetime
 
 from fastapi import FastAPI
-from rubpy import Client
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+import rubpy
 
 app = FastAPI(
     title="روبیکا قلب",
-    version="3.0.0"
+    version="3.1.0"
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://kordhastam1-ship-it.github.io"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"]
+)
+
+
+class PhoneRequest(BaseModel):
+    phone: str
+
 
 @app.get("/")
 async def home():
@@ -30,19 +45,28 @@ async def health():
 
 @app.get("/rubpy-test")
 async def rubpy_test():
-    try:
-        import rubpy
+    return {
+        "status": "OK",
+        "message": "کتابخانه Rubpy بارگذاری شد",
+        "version": getattr(
+            rubpy,
+            "__version__",
+            "7.3.5"
+        )
+    }
 
+
+@app.post("/api/auth/send-code")
+async def send_code(request: PhoneRequest):
+    phone = request.phone.strip()
+
+    if not phone.startswith("09") or len(phone) != 11 or not phone.isdigit():
         return {
-            "status": "OK",
-            "message": "کتابخانه Rubpy با موفقیت بارگذاری شد",
-            "version": getattr(
-                rubpy, "__version__", "7.3.5"
-            )
+            "status": "error",
+            "message": "شماره موبایل معتبر نیست."
         }
 
-    except Exception as e:
-        return {
-            "status": "ERROR",
-            "error": str(e)
-        }
+    return {
+        "status": "validated",
+        "message": "شماره معتبر است و ارتباط سایت با سرور برقرار شد."
+    }
